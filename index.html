@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d3550">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Mrs Claus's Oracle</title>
+<meta name="claude:search" content="The start screen of a Christmas fortune-telling web app. A snow globe holding a tarot-style card rests in the snow of a starlit village scene; tapping it brings in two hands in red fur-trimmed sleeves while the globe sways, fills with snow and playful loading lines appear, then everything settles. Illustrated, cosy holiday look, like a festive fortune teller or crystal ball.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Fraunces:ital,opsz,wght@1,9..144,400&family=Handlee&family=Great+Vibes&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+<main class="stage" id="stage">
+  <picture>
+    <source media="(max-aspect-ratio: 4/5)" srcset="assets/background-phone.webp" width="1278" height="2769">
+    <img class="scene" src="assets/background-wide.webp" alt="" width="2000" height="938">
+  </picture>
+  <div class="sparkles" id="sparkles" aria-hidden="true"></div>
+  <div class="candles" aria-hidden="true">
+    <span class="candle" style="--x:484;--y:581;--d:1.7s"></span>
+    <span class="candle" style="--x:552;--y:536;--d:1.3s"></span>
+    <span class="candle" style="--x:622;--y:583;--d:2.1s"></span>
+  </div>
+
+  <header class="masthead">
+    <h1 class="title"><img src="assets/title.webp" alt="Mrs Claus's Oracle" width="1933" height="409"></h1>
+    <p class="subtitle">Reveal your Christmas fortune</p>
+    <div class="cta">
+      <button class="magic" id="magic" type="button">Tap for magic</button>
+      <button class="magic egg-btn" id="eggBtn" type="button"><svg viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h32M10 6 4 12l6 6M30 6l6 6-6 6"/></svg><span id="eggText">Click and drag the globe from side to side</span></button>
+    </div>
+  </header>
+
+
+  <!-- the fortune arrives on a postcard that drifts down into the heading's place -->
+  <div class="postcard-drop" id="postcard" aria-live="polite">
+    <article class="postcard">
+      <div class="pc-inner">
+        <h2 class="pc-title">Merry Christmas</h2>
+        <div class="pc-body">
+          <div class="pc-msg">
+            <p class="pc-dear">Dear you,</p>
+            <p class="pc-text" id="pcText"></p>
+            <p class="pc-sign">xoxo, Mrs Claus</p>
+          </div>
+          <div class="pc-rule" aria-hidden="true"></div>
+          <div class="pc-side" aria-hidden="true">
+            <!-- postmark: North Pole express, with a little tree -->
+            <svg class="pc-postmark" viewBox="0 0 170 90">
+              <g fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="120" cy="45" r="36"/><circle cx="120" cy="45" r="27"/>
+                <path d="M4 30 q9 -6 18 0 t18 0 t18 0 t18 0"/>
+                <path d="M4 45 q9 -6 18 0 t18 0 t18 0 t18 0"/>
+                <path d="M4 60 q9 -6 18 0 t18 0 t18 0 t18 0"/>
+              </g>
+              <path id="pmArc2" d="M89 45 a31 31 0 1 1 62 0 a31 31 0 1 1 -62 0" fill="none"/>
+              <text class="pm-ring"><textPath href="#pmArc2">NORTH POLE · EXPRESS MAIL ·</textPath></text>
+              <path d="M120 28 l9 15 h-5 l7 11 h-22 l7 -11 h-5z" fill="currentColor"/>
+              <rect x="118" y="54" width="4" height="5" fill="currentColor"/>
+            </svg>
+            <!-- stamp: hot cocoa -->
+            <svg class="pc-stamp stamp-cocoa" viewBox="0 0 100 124">
+              <defs><mask id="perfA"><rect width="100" height="124" fill="#fff"/><g class="perf-dots" fill="#000"></g></mask></defs>
+              <g mask="url(#perfA)">
+                <rect width="100" height="124" fill="#FFFDF6"/>
+                <rect x="9" y="9" width="82" height="106" fill="#6E9BC4"/>
+                <g fill="none" stroke="#FFFDF6" stroke-width="3" stroke-linecap="round" opacity=".9">
+                  <path d="M40 46 q-6 -7 0 -13 t0 -12"/><path d="M52 44 q-6 -7 0 -13 t0 -12"/><path d="M64 46 q-6 -7 0 -13 t0 -12"/>
+                </g>
+                <path d="M30 52 h44 v26 q0 16 -16 16 h-12 q-16 0 -16 -16z" fill="#FFFDF6"/>
+                <rect x="30" y="62" width="44" height="7" fill="#B23A48"/>
+                <path d="M74 60 q14 0 14 11 t-14 11" fill="none" stroke="#FFFDF6" stroke-width="5"/>
+                <ellipse cx="52" cy="52" rx="22" ry="4.5" fill="#7A4A2E"/>
+                <rect x="40" y="47" width="7" height="6" rx="1.5" fill="#FFF3E6"/><rect x="53" y="46" width="7" height="6" rx="1.5" fill="#FFE0E6"/>
+                <text x="50" y="21" text-anchor="middle" class="st-top">HOT COCOA</text>
+                <text x="15" y="111" class="st-val">52</text>
+              </g>
+            </svg>
+            <!-- stamp: north pole snowflake -->
+            <svg class="pc-stamp stamp-snow" viewBox="0 0 100 124">
+              <defs><mask id="perfB"><rect width="100" height="124" fill="#fff"/><g class="perf-dots" fill="#000"></g></mask></defs>
+              <g mask="url(#perfB)">
+                <rect width="100" height="124" fill="#FFFDF6"/>
+                <rect x="9" y="9" width="82" height="106" fill="#2E7D4F"/>
+                <g stroke="#FFFDF6" stroke-width="3.4" stroke-linecap="round" fill="none" transform="translate(50 64)">
+                  <g id="arm"><path d="M0 0 V-26 M0 -10 l-7 -7 M0 -10 l7 -7 M0 -18 l-5 -5 M0 -18 l5 -5"/></g>
+                  <use href="#arm" transform="rotate(60)"/><use href="#arm" transform="rotate(120)"/>
+                  <use href="#arm" transform="rotate(180)"/><use href="#arm" transform="rotate(240)"/><use href="#arm" transform="rotate(300)"/>
+                </g>
+                <text x="50" y="22" text-anchor="middle" class="st-top">NORTH POLE</text>
+                <text x="50" y="108" text-anchor="middle" class="st-top">EXPRESS MAIL</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <!-- send it off: the card folds into a paper plane and flies to the North Pole -->
+      <button class="pc-close" id="pcClose" type="button" aria-label="Close the postcard"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 2l6 6M8 2 2 8"/></svg></button>
+      <button class="magic pc-send" id="pcSend" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>Send it to the North Pole</button>
+    </article>
+  </div>
+
+  <img class="plane" id="plane" src="assets/paper-plane.webp" alt="" aria-hidden="true" width="520" height="459" draggable="false">
+  <p class="loading" id="loading" aria-live="polite"><span></span></p>
+
+  <p class="next-hint" id="nextHint" aria-live="polite"></p>
+
+  <div class="globe-wrap">
+    <div class="ground-shadow" aria-hidden="true"></div>
+    <div class="glow" aria-hidden="true"></div>
+    <button class="globe" id="globe" type="button" aria-label="Tap the snow globe to reveal your fortune">
+      <img src="assets/globe.webp" alt="" width="857" height="1073" draggable="false">
+      <img class="fortune-scene" id="fortuneScene" alt="" width="857" height="1073" draggable="false">
+      <div class="fire-fx" aria-hidden="true"><div class="ffx-clip"><i class="ffx-flame"></i><i class="ffx-flame ffx-flame2"></i></div><i class="ffx-front"></i><i class="ffx-glow"></i><i class="ffx-candle" style="--cx:38.9%;--cy:26.3%"></i><i class="ffx-candle" style="--cx:41.4%;--cy:28.4%;--d:-.7s"></i><i class="ffx-candle" style="--cx:60.7%;--cy:28.4%;--d:-1.3s"></i><i class="ffx-candle" style="--cx:63.2%;--cy:26.5%;--d:-.4s"></i></div>
+      <div class="carousel-fx" aria-hidden="true"><i class="cfx-horse cfx-h1"></i><i class="cfx-horse cfx-h2"></i><i class="cfx-horse cfx-h3"></i><i class="cfx-off"></i><i class="cfx-lights"></i></div>
+      <div class="cookie-fx" aria-hidden="true"><i class="kfx-steam" style="--sx:24%"></i><i class="kfx-steam" style="--sx:26.5%;--d:-1.15s;--dx:11px"></i><i class="kfx-steam" style="--sx:29%;--d:-2.3s;--dx:6px"></i><i class="kfx-dim" style="--cx:45.2%;--cy:13.6%;--d:-2s"></i><i class="kfx-dim" style="--cx:57.6%;--cy:14.6%"></i><i class="kfx-dim" style="--cx:66.4%;--cy:18.5%;--d:-.8s"></i><i class="kfx-dim" style="--cx:76.5%;--cy:21.8%;--d:-1.6s"></i><i class="kfx-dim" style="--cx:85.2%;--cy:25.1%;--d:-1.2s"></i><i class="kfx-bulb" style="--cx:45.2%;--cy:13.6%;--d:-2s"></i><i class="kfx-bulb" style="--cx:57.6%;--cy:14.6%"></i><i class="kfx-bulb" style="--cx:66.4%;--cy:18.5%;--d:-.8s"></i><i class="kfx-bulb" style="--cx:76.5%;--cy:21.8%;--d:-1.6s"></i><i class="kfx-bulb" style="--cx:85.2%;--cy:25.1%;--d:-1.2s"></i><i class="kfx-glint" style="--cx:55.6%;--cy:35.5%"></i><i class="kfx-glint" style="--cx:40.7%;--cy:53.2%;--d:-1.1s"></i><i class="kfx-glint" style="--cx:84.5%;--cy:35%;--d:-2.2s"></i><i class="kfx-glint" style="--cx:69.8%;--cy:33.6%;--d:-1.7s"></i></div>
+      <div class="cookie-hand" aria-hidden="true"><i></i></div>
+      <div class="gift-fx" aria-hidden="true"><i class="gfx-rays"></i><i class="gfx-glow"></i><i class="gfx-lid"></i><i class="gfx-conf" style="--c:#D52A3A;--tx:-975%;--ty:-431%;--d:0s;--r:25deg"></i><i class="gfx-conf" style="--c:#F2C14E;--tx:938%;--ty:-477%;--d:-.06s;--r:-35deg"></i><i class="gfx-conf" style="--c:#2E7D4F;--tx:-600%;--ty:-755%;--d:-.1s;--r:60deg"></i><i class="gfx-conf" style="--c:#F7E6C4;--tx:675%;--ty:-693%;--d:-.03s;--r:-15deg"></i><i class="gfx-conf" style="--c:#E8708A;--tx:-1125%;--ty:-116%;--d:-.08s;--r:80deg"></i><i class="gfx-conf" style="--c:#F2C14E;--tx:1125%;--ty:-154%;--d:-.12s;--r:-70deg"></i><i class="gfx-conf" style="--c:#D52A3A;--tx:188%;--ty:-886%;--d:-.05s;--r:40deg"></i></div>
+      <div class="mail-fx" aria-hidden="true"><canvas class="mail-video" id="mailFilm" width="460" height="478"></canvas><i class="mail-sheen"></i></div>
+      <div class="cheers-fx" aria-hidden="true"><i class="chx-l"></i><i class="chx-r"></i><i class="chx-flash"></i></div>
+      <div class="train-fx" aria-hidden="true"><i class="trx-view"></i></div>
+      <canvas class="snow" id="snow" aria-hidden="true"></canvas>
+      <canvas class="frost" id="frost" aria-hidden="true"></canvas>
+      <!-- the fortunes left today, engraved on the base's front band -->
+      <svg class="engraving" viewBox="0 0 857 1073" aria-hidden="true">
+        <defs>
+          <path id="baseArc" d="M130 878 Q428.5 956 727 878"/>
+        </defs>
+        <text class="engr-cut"><textPath class="base-text" href="#baseArc" startOffset="50%" text-anchor="middle">2 fortunes left today</textPath></text>
+        <text class="engr-white"><textPath class="base-text" href="#baseArc" startOffset="50%" text-anchor="middle">2 fortunes left today</textPath></text>
+      </svg>
+    </button>
+    <div class="drift" aria-hidden="true"></div>
+    <div class="hands" aria-hidden="true">
+      <img class="hand hand-l" src="assets/hands.webp" alt="" draggable="false">
+      <img class="hand hand-r" src="assets/hands.webp" alt="" draggable="false">
+    </div>
+  </div>
+</main>
+  <button class="music" id="music" type="button" aria-pressed="true" aria-label="Turn sound off">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.6" fill="currentColor"/><circle cx="17.5" cy="16" r="2.6" fill="currentColor"/><path class="slash" d="M3 3l18 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+  </button>
+<script src="main.js"></script>
+<script src="music.js"></script>
+</body>
+</html>

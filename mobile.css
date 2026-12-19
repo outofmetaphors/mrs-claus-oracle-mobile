@@ -1,0 +1,89 @@
+/*
+MOBILE  the same night scene, rearranged for a phone held upright.
+        The art still fills the height and crops at the sides around the globe; everything that was sized
+        to the frame's height (title, postcard, loading lines) is re-sized here to the screen's width.
+        --u is one hundredth of the screen width, capped so tablets don't get giant type.
+*/
+@media (max-aspect-ratio: 4/5){
+  :root{ --u:min(1vw, 5.6px); --safe-t:env(safe-area-inset-top, 0px); --safe-b:env(safe-area-inset-bottom, 0px) }
+
+  /* the tall phone art covers the screen; on a wider screen it crops evenly above and below a point 60% down,
+     so the moon and the village on the hills stay in view. Its stars sparkle in the same box. */
+  .scene, .sparkles{ position:absolute; inset:auto; left:50%; translate:-50% 0;
+    width:max(100vw, calc(100cqh * 852 / 1846)); height:auto; aspect-ratio:852 / 1846;
+    /* ...but never so far up that the moon (9.4% down the art) slips under the top edge */
+    top:max(calc(60cqh - .6 * max(100cqh, calc(100vw * 1846 / 852))), calc(var(--safe-t) + 6px - .094 * max(100cqh, calc(100vw * 1846 / 852))));
+    --iw:852; --ih:1846 }
+  .sparkles{ pointer-events:none }
+  .sparkle.wide{ display:none }
+  .sparkle.tall{ display:block }
+  .candles{ display:none }
+
+  /* the globe: as wide as the phone allows, resting a little above the home indicator */
+  /* never so big that the landed postcard (about 66u tall) would cover more than a sliver of the glass,
+     whatever the phone's height, toolbars, Dynamic Island or home bar */
+  .stage{ --gw:min(44cqh, calc(76 * var(--u)), calc((90.3cqh - 56px - var(--safe-t) - var(--safe-b) - 66 * var(--u)) / 1.252)) }
+  .globe-wrap{ bottom:calc(7.5cqh + var(--safe-b)) }
+
+  /* heading */
+  /* the heading unit (about 46u tall) sits a touch above the middle of the space over the globe */
+  .masthead{ top:calc(var(--safe-t) + max(2.6cqh, (92.5cqh - var(--safe-b) - 1.252 * var(--gw) - var(--safe-t) - 46 * var(--u)) * .46));
+    gap:min(2.2cqh, calc(4 * var(--u))) }
+  .title img{ width:min(82cqh, calc(90 * var(--u))) }
+  .subtitle{ font-size:min(6.1cqh, calc(7.2 * var(--u))) }
+  .magic{ height:clamp(46px, calc(12.5 * var(--u)), 56px); font-size:clamp(16px, calc(4.4 * var(--u)), 19px); padding:0 calc(8 * var(--u)) }
+
+  /* loading lines: wrap in a narrower column so they never cross the moon at the top right */
+  .loading{ z-index:3; top:calc(4.2cqh + var(--safe-t)); width:calc(60 * var(--u)); text-wrap:balance; font-size:min(4.2cqh, calc(6.2 * var(--u))) }
+
+  /* how to get the next fortune: kept clear of the sound button */
+  .next-hint{ bottom:calc(max(8px, .9cqh) + var(--safe-b)); white-space:normal; width:calc(62 * var(--u)); text-align:center;
+    font-size:clamp(13px, min(calc(4.3 * var(--u)), 2.2cqh), 22px); line-height:1.12 }
+  .music{ right:calc(14px + env(safe-area-inset-right, 0px)); bottom:calc(14px + var(--safe-b)); width:44px }
+
+  /* ---------- the postcard, turned into a phone-width card ----------
+     title on the left with the stamps tucked in the top-right corner, the message across the full width */
+  .postcard-drop{ top:calc(2.2cqh + var(--safe-t)); width:calc(92 * var(--u)); height:auto; margin-left:calc(-46 * var(--u)) }
+  .postcard{ height:auto; padding:calc(2.8 * var(--u)); border-radius:calc(1.4 * var(--u));
+    background:repeating-linear-gradient(135deg, #C8343F 0 calc(4.2 * var(--u)), #FBF4E4 calc(4.2 * var(--u)) calc(6.2 * var(--u)),
+      #5E8FC4 calc(6.2 * var(--u)) calc(10.4 * var(--u)), #FBF4E4 calc(10.4 * var(--u)) calc(12.4 * var(--u))) }
+  .pc-inner{ position:relative; height:auto; padding:calc(3.6 * var(--u)) calc(4.6 * var(--u)) calc(4 * var(--u)); gap:calc(1.6 * var(--u)); border-radius:calc(.8 * var(--u)) }
+  .pc-title{ text-align:left; white-space:nowrap; font-size:min(calc(8.2 * var(--u)), 5cqh); padding-right:calc(26 * var(--u)); min-height:calc(13 * var(--u)); display:flex; align-items:center }
+  .pc-body{ display:block }
+  .pc-rule{ display:none }
+  .pc-msg{ gap:calc(1.6 * var(--u)) }
+  .pc-dear{ font-size:calc(4.6 * var(--u)) }
+  .pc-text{ font-size:clamp(14px, min(calc(4.9 * var(--u)), 2.6cqh), 24px) }
+  .pc-sign{ font-size:calc(4.6 * var(--u)) }
+  .pc-side{ position:absolute; right:calc(3 * var(--u)); top:calc(2.4 * var(--u)); width:calc(25 * var(--u)); height:calc(16 * var(--u)) }
+  .pc-stamp{ height:calc(14.5 * var(--u)) }
+  .stamp-cocoa{ right:0; top:0 }
+  .stamp-snow{ left:calc(1 * var(--u)); bottom:auto; top:calc(3.4 * var(--u)); height:calc(10.5 * var(--u)) }
+  .pc-postmark{ left:calc(-5 * var(--u)); top:calc(9 * var(--u)); height:calc(9 * var(--u)) }
+  /* room under the message for the send button, which sits on the card's bottom edge */
+  .pc-inner{ padding-bottom:calc(4 * var(--u) + 34px) }
+  .pc-sign{ translate:none }
+  .pc-close{ right:calc(-2.4 * var(--u)); top:calc(-2.4 * var(--u)); width:40px }
+
+  /* the easter egg: a smaller line and button so both fit the phone's width */
+  .is-egg .subtitle{ font-size:min(6.1cqh, calc(6 * var(--u))) }
+  .egg-btn{ font-size:clamp(15px, calc(4 * var(--u)), 18px); padding:0 calc(6 * var(--u)) }
+}
+
+/* a phone turned sideways: very little height, so the globe sits lower and the card's writing grows */
+@media (orientation: landscape) and (max-height: 520px){
+  .stage{ --gw:36cqh }
+  .globe-wrap{ bottom:calc(5cqh + env(safe-area-inset-bottom, 0px)) }
+  .masthead{ top:3cqh; gap:1.6cqh }
+  .title img{ width:60cqh }
+  .subtitle{ font-size:5.4cqh }
+  .magic{ height:40px; font-size:15px; padding:0 24px }
+  .postcard-drop{ height:auto; top:3cqh }
+  .postcard{ height:auto }
+  .pc-inner{ height:auto; padding:2.2cqh 3.6cqh 2.4cqh }
+  .pc-title{ font-size:5.8cqh }
+  .pc-body{ grid-template-columns:1fr auto 16cqh; gap:3cqh }
+  .pc-dear,.pc-sign{ font-size:3.4cqh }
+  .pc-text{ font-size:3.9cqh }
+  .next-hint{ font-size:15px }
+}

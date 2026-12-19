@@ -1,0 +1,555 @@
+/*
+VOICE   warm, hushed, a little theatrical: a fortune teller's parlour on Christmas Eve
+IDEA    a snow globe resting in the snow that wakes when you touch it
+PICTURE the whole illustrated night scene, uncropped; the globe sits in the snow at its centre
+COLOUR  midnight navy sky (from the art), snow #F4F1EA, cranberry #B23A48 action, candle gold #F2C14E glow
+TYPE    title lockup; Handlee handwritten subtitle; Fraunces italic loading lines; DM Sans button
+LAYOUT  one frame locked to the wide art's 2000 x 938 proportions, covering the window
+*/
+:root{
+  --navy:#0F1B2D; --snow:#F4F1EA; --cream:#EFE3C8; --cranberry:#B23A48; --cranberry-d:#8E2636; --gold:#F2C14E;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{
+  margin:0; overflow:hidden; color:var(--snow);
+  /* any space around the frame continues the art's own edge colours: night sky above, snow below */
+  background:linear-gradient(180deg, #2f5372 0%, #2b4f6e 40%, #4a6489 56%, #8389ae 68%, #9d9bbb 80%, #b6a5c2 100%);
+  font:400 16px/1.5 "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  display:grid; place-items:center; height:100svh; overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- The frame: the wide art fills the window; extra width is cropped evenly from the sides ---------- */
+.stage{
+  /* fixed so the overflowing art can never scroll the page sideways and pull it off-centre */
+  position:fixed; left:50%; top:50%; translate:-50% -50%; z-index:1;
+  --iw:2000; --ih:938;           /* the background's size in pixels: change these when swapping the art */
+  width:max(100vw, calc(100svh * var(--iw) / var(--ih)));
+  aspect-ratio:2000 / 938;
+  container-type:size;
+  --gw:41.5cqh;                  /* globe width; every size follows the frame's height */
+}
+.scene{position:absolute; inset:0; width:100%; height:100%; display:block; user-select:none}
+.sparkle.tall{display:none}
+
+/* ---------- Stars that sparkle at random ---------- */
+.sparkle{position:absolute; left:calc(var(--x) / var(--iw) * 100%); top:calc(var(--y) / var(--ih) * 100%);
+  width:calc(var(--s) / var(--iw) * 100%); aspect-ratio:1; translate:-50% -50%; pointer-events:none;
+  opacity:0; animation:twinkle var(--t) ease-in-out var(--delay) infinite; transition:visibility 0s}
+.sparkle svg{display:block; width:100%; height:100%; overflow:visible;
+  filter:drop-shadow(0 0 3px rgba(255,236,170,.95)) drop-shadow(0 0 8px rgba(242,193,78,.6))}
+@keyframes twinkle{
+  0%,62%,100%{opacity:0; transform:scale(.2) rotate(0)}
+  70%{opacity:1; transform:scale(1) rotate(25deg)}
+  80%{opacity:.15; transform:scale(.45) rotate(45deg)}
+}
+/* none of them flicker behind the loading lines */
+.is-loading .sparkle.in-text{visibility:hidden; animation-play-state:paused}
+/* when the snow settles, a wave of sparkle ripples across the sky */
+.is-sparkling .sparkle{animation:burst 1.3s cubic-bezier(.2,.8,.2,1) var(--bd) both}
+.is-sparkling.is-loading .sparkle.in-text{visibility:hidden}
+@keyframes burst{
+  0%{opacity:0; transform:scale(.2) rotate(0)}
+  35%{opacity:1; transform:scale(1.35) rotate(30deg)}
+  100%{opacity:0; transform:scale(.3) rotate(80deg)}
+}
+
+/* ---------- Candles flicker while the oracle works ---------- */
+.candle{position:absolute; left:calc(var(--x) / var(--iw) * 100%); top:calc(var(--y) / var(--ih) * 100%);
+  width:calc(113 / var(--iw) * 100%); aspect-ratio:1; translate:-50% -54%; pointer-events:none;
+  background:radial-gradient(closest-side, rgba(255,226,150,.85), rgba(255,180,80,.35) 45%, rgba(255,160,60,0));
+  mix-blend-mode:screen; opacity:0; transition:opacity .8s ease}
+.candle::after{content:""; position:absolute; left:50%; top:50%; width:13%; height:30%; translate:-50% -50%;
+  border-radius:50% 50% 45% 45% / 65% 65% 35% 35%; transform-origin:50% 100%;
+  background:radial-gradient(ellipse at 50% 70%, #fffbe8, #ffe39a 55%, rgba(255,200,90,0) 100%)}
+.is-loading .candle{opacity:1; animation:flicker var(--d) steps(1,end) infinite}
+.is-loading .candle::after{animation:flame calc(var(--d) * .7) ease-in-out infinite alternate}
+@keyframes flicker{
+  0%{opacity:.95; scale:1} 11%{opacity:.7; scale:.94} 19%{opacity:1; scale:1.05} 31%{opacity:.8; scale:.97}
+  42%{opacity:1; scale:1.08} 55%{opacity:.65; scale:.92} 63%{opacity:.92; scale:1.02} 78%{opacity:.75; scale:.96} 88%{opacity:1; scale:1.06}
+}
+@keyframes flame{
+  0%{transform:skewX(-6deg) scaleY(1)} 35%{transform:skewX(5deg) scaleY(1.12)} 70%{transform:skewX(-3deg) scaleY(.94)} 100%{transform:skewX(7deg) scaleY(1.08)}
+}
+
+html,body{overflow:hidden; overflow:clip; overscroll-behavior:none}
+
+/* ---------- Masthead ---------- */
+.masthead{
+  position:absolute; left:50%; top:2.4cqh; translate:-50% 0; width:100%;
+  display:grid; justify-items:center; gap:2.2cqh; text-align:center;
+  transition:opacity .6s ease, translate .8s cubic-bezier(.2,.8,.2,1);
+}
+.title{margin:0; line-height:0}
+.title img{width:82cqh; height:auto; filter:drop-shadow(0 .8cqh 2.2cqh rgba(5,12,28,.45))}
+.subtitle{
+  margin:0; white-space:nowrap;
+  font:400 clamp(28px, 6.1cqh, 72px)/1.1 "Handlee", "Comic Neue", cursive; letter-spacing:.01em;
+  color:#F8EFDA; text-shadow:0 2px 12px rgba(5,12,28,.7), 0 0 22px rgba(242,193,78,.18);
+}
+.is-loading .masthead{opacity:0; translate:-50% -1.5cqh; pointer-events:none}
+
+/* ---------- Loading copy (replaces the heading while the globe works) ---------- */
+.loading{
+  position:absolute; left:50%; top:4.2cqh; translate:-50% 0; margin:0; width:90%;
+  text-align:center; pointer-events:none;
+  font:italic 400 clamp(24px, 4.4cqh, 46px)/1.15 "Fraunces", Georgia, serif;
+  color:var(--cream); text-shadow:0 0 18px rgba(242,193,78,.35), 0 2px 12px rgba(5,12,28,.7);
+}
+.loading span{display:inline-block; opacity:0; transform:translateY(8px); filter:blur(4px);
+  transition:opacity .45s ease, transform .55s cubic-bezier(.2,.8,.2,1), filter .45s ease}
+.loading span.on{opacity:1; transform:none; filter:none}
+
+/* ---------- Globe, resting in the snow ---------- */
+.globe-wrap{
+  position:absolute; left:50%; bottom:8.6cqh; translate:-50% 0;
+  width:var(--gw); aspect-ratio:857 / 1073;
+}
+.ground-shadow{
+  position:absolute; left:50%; bottom:-1.2%; width:118%; height:9%; translate:-50% 0;
+  background:radial-gradient(closest-side, rgba(40,38,78,.5), rgba(40,38,78,.22) 55%, transparent);
+  pointer-events:none;
+}
+.drift{
+  position:absolute; left:50%; bottom:-3.2%; width:108%; height:6.4%; translate:-50% 0; z-index:-1;  /* under the base, never over it */
+  background:radial-gradient(closest-side, rgba(236,214,214,.92), rgba(228,206,212,.7) 50%, rgba(220,200,210,0));
+  pointer-events:none;
+}
+.glow{
+  position:absolute; left:50%; top:41%; width:165%; aspect-ratio:1; translate:-50% -50%;
+  background:radial-gradient(closest-side, rgba(255,214,140,.5), rgba(242,193,78,.2) 55%, rgba(242,193,78,0) 100%);
+  opacity:0; transition:opacity 1.6s ease; pointer-events:none;
+}
+.is-loading .glow{opacity:1}
+
+.globe{
+  all:unset; position:absolute; inset:0; cursor:pointer;
+  transform-origin:50% 97%; will-change:transform;
+  -webkit-tap-highlight-color:transparent;
+}
+.globe img{display:block; width:100%; height:100%; user-select:none; -webkit-user-drag:none;
+  filter:drop-shadow(0 .64cqh 1cqh rgba(30,26,60,.35)); transition:filter 1.6s ease}
+.is-loading .globe img{filter:drop-shadow(0 .64cqh 1cqh rgba(30,26,60,.35)) drop-shadow(0 0 2.9cqh rgba(255,210,140,.6))}
+.stage:not(.is-loading) .globe:hover img{filter:drop-shadow(0 .64cqh 1cqh rgba(30,26,60,.35)) drop-shadow(0 0 1.9cqh rgba(255,220,160,.4))}
+.globe:focus-visible{outline:none}
+.globe:focus-visible img{filter:drop-shadow(0 0 .3cqh var(--gold)) drop-shadow(0 0 1.6cqh rgba(242,193,78,.8))}
+.is-busy .globe{cursor:default}
+
+/* the fortune: a scene that takes the card's place inside the glass as the snow settles */
+.globe img.fortune-scene{position:absolute; inset:0; opacity:0; filter:none; transition:opacity 2.6s cubic-bezier(.45,0,.25,1)}
+.globe.has-fortune img.fortune-scene{opacity:1}
+.globe.no-fade img.fortune-scene{transition:none}
+/* the fireside fortune: flames dance, firelight breathes through the room, candles flicker */
+.fire-fx{position:absolute; inset:0; opacity:0; transition:opacity 2.6s cubic-bezier(.45,0,.25,1); pointer-events:none}
+.globe.has-fortune[data-scene="1"] .fire-fx{opacity:1}
+.globe.no-fade .fire-fx{transition:none}
+.fire-fx i,.ffx-clip{position:absolute; inset:0; display:block}
+.ffx-clip{clip-path:inset(42.96% 42% 46.88% 44.81%)}   /* the fireplace opening */
+.ffx-front{background:url(assets/fortune-1-front.webp) 0 0/100% 100% no-repeat}   /* stocking toes hang in front of the flames */
+.ffx-flame{background:url(assets/fortune-1-flame.webp) 0 0/100% 100% no-repeat;
+  transform-origin:51.3% 52.9%; animation:ffx-dance 1.5s ease-in-out infinite}
+.ffx-flame2{mix-blend-mode:screen; transform-origin:50.6% 52.9%; animation:ffx-dance2 1.05s ease-in-out -.5s infinite}
+@keyframes ffx-dance{
+  0%,100%{transform:scale(1,1) skewX(0); filter:brightness(1)}
+  18%{transform:scale(1.03,1.1) skewX(-3deg); filter:brightness(1.12)}
+  36%{transform:scale(.98,.93) skewX(1.5deg); filter:brightness(.95)}
+  55%{transform:scale(1.02,1.14) skewX(3deg); filter:brightness(1.15)}
+  74%{transform:scale(1,.97) skewX(-1.5deg); filter:brightness(1)}
+  88%{transform:scale(1.02,1.07) skewX(-2.5deg); filter:brightness(1.1)}}
+@keyframes ffx-dance2{
+  0%,100%{transform:scale(.96,.9) skewX(3deg); opacity:.15}
+  30%{transform:scale(1.02,1.12) skewX(-3.5deg); opacity:.55}
+  60%{transform:scale(.98,.95) skewX(2deg); opacity:.2}
+  82%{transform:scale(1.01,1.08) skewX(-2deg); opacity:.45}}
+/* warm light spilling from the hearth, kept inside the glass */
+.ffx-glow{clip-path:ellipse(45.7% 36.5% at 50% 41%); mix-blend-mode:screen;
+  background:radial-gradient(36% 26% at 51.3% 55%, rgba(255,160,60,.2), rgba(255,140,40,.24) 40%, rgba(255,120,30,0) 100%);
+  animation:ffx-glow 2.3s ease-in-out infinite}
+@keyframes ffx-glow{0%,100%{opacity:.55} 15%{opacity:.85} 30%{opacity:.6} 47%{opacity:.95} 63%{opacity:.5} 80%{opacity:.8}}
+.ffx-candle{mix-blend-mode:screen;
+  background:radial-gradient(2.6% 2.1% at var(--cx) var(--cy), rgba(255,230,150,.95), rgba(255,190,80,.4) 45%, rgba(255,170,60,0) 100%);
+  animation:ffx-candle 1.3s ease-in-out var(--d,0s) infinite}
+@keyframes ffx-candle{0%,100%{opacity:.6} 25%{opacity:1} 45%{opacity:.5} 70%{opacity:.95}}
+@media (prefers-reduced-motion: reduce){ .fire-fx i{animation:none} }
+
+/* the carousel fortune: horses rise and fall, bulbs chase */
+.carousel-fx{position:absolute; inset:0; opacity:0; transition:opacity 2.6s cubic-bezier(.45,0,.25,1); pointer-events:none}
+.globe.has-fortune[data-scene="2"] .carousel-fx{opacity:1}
+.globe.no-fade .carousel-fx{transition:none}
+.carousel-fx i{position:absolute; inset:0; display:block; background-position:0 0; background-size:100% 100%; background-repeat:no-repeat}
+/* each front horse rides its own pole, rising and falling out of step with its neighbours */
+.cfx-horse{animation:cfx-bob 1.2s ease-in-out infinite alternate}
+.cfx-h1{background-image:url(assets/fortune-2-horse1.webp)}
+.cfx-h2{background-image:url(assets/fortune-2-horse2.webp); animation-delay:-.4s}
+.cfx-h3{background-image:url(assets/fortune-2-horse3.webp); animation-delay:-.8s}
+@keyframes cfx-bob{from{transform:translateY(.5%)} to{transform:translateY(-.5%)}}
+.cfx-lights{background-image:url(assets/fortune-2-lights.webp); mix-blend-mode:screen;
+  --p:calc(var(--gw) * .06);
+  -webkit-mask:linear-gradient(90deg, #000 0 30%, transparent 55% 100%) 0 0/var(--p) 100% repeat-x;
+          mask:linear-gradient(90deg, #000 0 30%, transparent 55% 100%) 0 0/var(--p) 100% repeat-x;
+  animation:cfx-chase .6s linear infinite}
+.cfx-off{background-image:url(assets/fortune-2-off.webp); opacity:.8;
+  --p:calc(var(--gw) * .06);
+  -webkit-mask:linear-gradient(90deg, transparent 0 45%, #000 60% 90%, transparent 100%) 0 0/var(--p) 100% repeat-x;
+          mask:linear-gradient(90deg, transparent 0 45%, #000 60% 90%, transparent 100%) 0 0/var(--p) 100% repeat-x;
+  animation:cfx-chase .6s linear infinite}
+@keyframes cfx-chase{to{-webkit-mask-position:var(--p) 0; mask-position:var(--p) 0}}
+@media (prefers-reduced-motion: reduce){ .carousel-fx i{animation:none} }
+
+/* fortune 3: the baking table. fairy lights twinkle, cocoa steams, sugar glints */
+.cookie-fx{position:absolute; inset:0; opacity:0; transition:opacity 2.6s cubic-bezier(.45,0,.25,1); pointer-events:none;
+  clip-path:circle(38% at 50% 41%)}
+.globe.has-fortune[data-scene="3"] .cookie-fx{opacity:1}
+.globe.no-fade .cookie-fx{transition:none}
+.cookie-fx i{position:absolute; display:block}
+/* each bulb: a warm halo that swells, and a dimmer that dips the bulb between flashes */
+.kfx-bulb{left:var(--cx); top:var(--cy); width:10%; aspect-ratio:1; transform:translate(-50%,-50%);
+  background:radial-gradient(closest-side, rgba(255,236,160,.95), rgba(255,200,90,.45) 38%, rgba(255,170,60,0));
+  mix-blend-mode:screen; animation:kfx-twinkle 2.4s ease-in-out var(--d,0s) infinite}
+.kfx-dim{left:var(--cx); top:var(--cy); width:3.6%; aspect-ratio:1; transform:translate(-50%,-50%); border-radius:50%;
+  background:radial-gradient(closest-side, rgba(70,38,16,.7), rgba(70,38,16,0));
+  animation:kfx-dim 2.4s ease-in-out var(--d,0s) infinite}
+@keyframes kfx-twinkle{0%,100%{opacity:.25; transform:translate(-50%,-50%) scale(.7)} 20%{opacity:1; transform:translate(-50%,-50%) scale(1.15)}
+  45%{opacity:.5; transform:translate(-50%,-50%) scale(.85)} 60%{opacity:.95; transform:translate(-50%,-50%) scale(1.05)} 80%{opacity:.2; transform:translate(-50%,-50%) scale(.7)}}
+@keyframes kfx-dim{0%,100%{opacity:.8} 20%{opacity:0} 45%{opacity:.4} 60%{opacity:0} 80%{opacity:.9}}
+/* steam curling up off the cocoa */
+.kfx-steam{left:var(--sx,26.5%); top:10.6%; width:5.5%; height:8%; border-radius:50%;
+  background:radial-gradient(closest-side, rgba(255,250,242,.75), rgba(255,248,238,.28) 55%, rgba(255,248,238,0)); filter:blur(1.5px);
+  transform-origin:50% 100%; animation:kfx-steam 3.4s ease-out var(--d,0s) infinite}
+@keyframes kfx-steam{0%{opacity:0; transform:translate(-50%,30%) scale(.5,.6)} 25%{opacity:.95}
+  60%{opacity:.6; transform:translate(calc(-50% + var(--dx,8px)),-20%) scale(.95,1.05) skewX(-10deg)}
+  100%{opacity:0; transform:translate(calc(-50% + var(--dx,8px)*2.2),-70%) scale(1.25,1.2) skewX(8deg)}}
+/* sugar glints: a little four-point sparkle */
+.kfx-glint{left:var(--cx); top:var(--cy); width:6.5%; aspect-ratio:1; transform:translate(-50%,-50%) scale(0);
+  background:linear-gradient(90deg,transparent 46%,#fff 50%,transparent 54%),linear-gradient(0deg,transparent 46%,#fff 50%,transparent 54%),
+    radial-gradient(closest-side, #fff, rgba(255,240,190,.8) 18%, rgba(255,230,170,0) 42%);
+  -webkit-mask:radial-gradient(closest-side,#000 15%,transparent); mask:radial-gradient(closest-side,#000 15%,transparent);
+  filter:drop-shadow(0 0 2px rgba(255,220,140,.9));
+  animation:kfx-glint 3.2s ease-in-out var(--d,0s) infinite}
+@keyframes kfx-glint{0%,62%,100%{transform:translate(-50%,-50%) scale(0) rotate(0); opacity:0}
+  74%{transform:translate(-50%,-50%) scale(1) rotate(45deg); opacity:1} 86%{transform:translate(-50%,-50%) scale(0) rotate(90deg); opacity:0}}
+@media (prefers-reduced-motion: reduce){ .cookie-fx i{animation:none}  .cookie-hand i{animation:none} }
+/* the piping hand: a cut-out layer that rocks from the wrist so the nozzle traces the icing */
+.cookie-hand{position:absolute; inset:0; opacity:0; transition:opacity 2.6s cubic-bezier(.45,0,.25,1); pointer-events:none}
+.globe.has-fortune[data-scene="3"] .cookie-hand{opacity:1}
+.globe.no-fade .cookie-hand{transition:none}
+.cookie-hand i{position:absolute; inset:0; display:block; background:url(assets/fortune-3-hand.webp) 0 0/100% 100% no-repeat;
+  transform-origin:81.7% 64.3%; filter:drop-shadow(.2cqh .3cqh .3cqh rgba(50,20,5,.4)); animation:kfx-pipe 3.6s ease-in-out infinite}
+@keyframes kfx-pipe{0%,100%{transform:rotate(0)} 22%{transform:rotate(-2.1deg)} 40%{transform:rotate(-.6deg)} 58%{transform:rotate(-1.8deg)} 80%{transform:rotate(.9deg)}}
+
+/* fortune 4: the big gift's lid pops off, light pours out with stars and ribbon curls, then it snaps shut */
+.gift-fx{position:absolute; inset:0; opacity:0; transition:opacity 2.6s cubic-bezier(.45,0,.25,1); pointer-events:none;
+  clip-path:circle(38% at 50% 41%)}
+.globe.has-fortune[data-scene="4"] .gift-fx{opacity:1}
+.globe.no-fade .gift-fx{transition:none}
+.gift-fx i{position:absolute; display:block}
+.gfx-lid{inset:0; background:url(assets/fortune-4-lid.webp) 0 0/100% 100% no-repeat;
+  transform-origin:57% 30%}
+/* waits until the postcard has dropped and settled (card-fall is 2.1s) */
+.is-postcard .globe.has-fortune[data-scene="4"] .gfx-lid{animation:gfx-lid 2.4s cubic-bezier(.4,0,.3,1) 2.3s both}
+@keyframes gfx-lid{
+  0%{transform:none}
+  15%{transform:rotate(-2deg)} 30%{transform:rotate(2deg)} 42%{transform:rotate(-1deg)} 50%{transform:none}
+  70%{transform:translateY(-7.6%) rotate(-8deg)}
+  82%{transform:translateY(-6.2%) rotate(-6deg)}
+  92%{transform:translateY(-6.8%) rotate(-6.6deg)}
+  100%{transform:translateY(-6.5%) rotate(-6.3deg)}}
+/* light pouring out of the open box */
+.gfx-rays{inset:0; mix-blend-mode:screen; opacity:0; clip-path:inset(0 0 66.6% 0);
+  background:repeating-conic-gradient(from 0deg at 57% 33.3%, rgba(255,226,140,.9) 0deg 7deg, rgba(255,226,140,0) 7deg 20deg);
+  -webkit-mask:radial-gradient(30% 20% at 57% 31%, #000 25%, transparent 100%); mask:radial-gradient(30% 20% at 57% 31%, #000 25%, transparent 100%);
+  }
+.gfx-glow{inset:0; mix-blend-mode:screen; opacity:0; clip-path:inset(0 0 66.2% 0);
+  background:radial-gradient(24% 12% at 57% 33.3%, rgba(255,250,215,1), rgba(255,214,110,.85) 45%, rgba(255,190,80,0) 100%);
+  }
+.is-postcard .globe.has-fortune[data-scene="4"] :is(.gfx-rays,.gfx-glow){animation:gfx-light 2.4s ease-in-out 2.3s both}
+@keyframes gfx-light{0%,52%{opacity:0} 72%{opacity:1} 100%{opacity:.95}}
+/* a handful of paper confetti tumbling out of the box */
+.gfx-conf{left:57%; top:31.5%; width:2%; height:3%; border-radius:1px; opacity:0; background:var(--c);
+  box-shadow:inset 0 -1px 0 rgba(0,0,0,.12);
+  }
+.is-postcard .globe.has-fortune[data-scene="4"] .gfx-conf{animation:gfx-conf 2.6s cubic-bezier(.2,.65,.35,1) calc(3.55s + var(--d,0s)) both}
+@keyframes gfx-conf{
+  0%{opacity:0; transform:translate(-50%,-50%) rotate(0) rotateX(0) scale(.4)}
+  6%{opacity:1}
+  22%{transform:translate(calc(-50% + var(--tx)),calc(-50% + var(--ty))) rotate(var(--r)) rotateX(180deg) scale(1)}
+  44%{transform:translate(calc(-50% + var(--tx)*1.15),calc(-50% + var(--ty) + 120%)) rotate(calc(var(--r) + 60deg)) rotateX(360deg) scale(1)}
+  70%{opacity:1; transform:translate(calc(-50% + var(--tx)*1.25),calc(-50% + var(--ty) + 260%)) rotate(calc(var(--r) + 110deg)) rotateX(540deg) scale(1)}
+  100%{opacity:0; transform:translate(calc(-50% + var(--tx)*1.3),calc(-50% + var(--ty) + 400%)) rotate(calc(var(--r) + 150deg)) rotateX(720deg) scale(1)}}
+@media (prefers-reduced-motion: reduce){ .globe .gift-fx i{animation:none !important} .gfx-conf{display:none} .is-postcard .globe.has-fortune[data-scene="4"] .gfx-lid{transform:translateY(-6.5%) rotate(-6.3deg)} .is-postcard .globe.has-fortune[data-scene="4"] :is(.gfx-rays,.gfx-glow){opacity:.95} }
+
+/* fortune 5: the mailbox, a short film drawn frame by frame kept inside the glass and above the snow */
+.mail-fx{position:absolute; inset:0; opacity:0; transition:opacity 2.6s cubic-bezier(.45,0,.25,1); pointer-events:none;
+  -webkit-mask:url(assets/fortune-5-mask.png) 0 0/100% 100% no-repeat; mask:url(assets/fortune-5-mask.png) 0 0/100% 100% no-repeat}
+.globe.has-fortune[data-scene="5"] .mail-fx{opacity:1}
+.globe.no-fade .mail-fx{transition:none}
+.mail-video{position:absolute; left:1.14%; top:3.31%; width:95.64%; height:79.38%; object-fit:fill; display:block}
+.mail-sheen{position:absolute; inset:0; background:url(assets/fortune-5-sheen.webp) 0 0/100% 100% no-repeat}
+/* fortune 6: two coupes clink; the hands are cut-out layers kept inside the glass and behind the snow drift */
+.cheers-fx{position:absolute; inset:0; opacity:0; transition:opacity 2.6s cubic-bezier(.45,0,.25,1); pointer-events:none;
+  -webkit-mask:url(assets/fortune-5-mask.png) 0 0/100% 100% no-repeat; mask:url(assets/fortune-5-mask.png) 0 0/100% 100% no-repeat}
+.globe.has-fortune[data-scene="6"] .cheers-fx{opacity:1}
+.globe.no-fade .cheers-fx{transition:none}
+.cheers-fx i{position:absolute; inset:0; display:block}
+.chx-l{background:url(assets/fortune-6-glass-l.webp) 0 0/100% 100% no-repeat; transform-origin:35.8% 46.1%}
+.chx-r{background:url(assets/fortune-6-glass-r.webp) 0 0/100% 100% no-repeat; transform-origin:63.1% 46.1%}
+.chx-flash{left:50.8%; top:37.5%; right:auto; bottom:auto; width:10%; aspect-ratio:1; translate:-50% -50%; border-radius:50%; opacity:0;
+  background:radial-gradient(closest-side,rgba(255,250,225,.95),rgba(255,226,140,.55) 38%,rgba(255,210,110,0) 100%); mix-blend-mode:screen}
+.is-postcard .globe.has-fortune[data-scene="6"] .chx-l{animation:chx-l 4s cubic-bezier(.45,0,.3,1) 2.3s 1 both, chx-l-end 4s cubic-bezier(.45,0,.3,1) 6.3s 1 forwards}
+.is-postcard .globe.has-fortune[data-scene="6"] .chx-r{animation:chx-r 4s cubic-bezier(.45,0,.3,1) 2.3s 1 both, chx-r-end 4s cubic-bezier(.45,0,.3,1) 6.3s 1 forwards}
+.is-postcard .globe.has-fortune[data-scene="6"] .chx-flash{animation:chx-flash 4s linear 2.3s 2 both}
+@keyframes chx-l{0%,16%{transform:none} 42%{transform:translate(var(--chx-x,4%),0) rotate(5deg)} 47%{transform:translate(calc(var(--chx-x,4%) - .5%),-.2%) rotate(4deg)}
+  64%{transform:translate(calc(var(--chx-x,4%) - 1%),-.6%) rotate(3deg)} 88%,100%{transform:none}}
+@keyframes chx-r{0%,16%{transform:none} 42%{transform:translate(calc(-1 * var(--chx-x,4%)),0) rotate(-5deg)} 47%{transform:translate(calc(.5% - var(--chx-x,4%)),-.2%) rotate(-4deg)}
+  64%{transform:translate(calc(1% - var(--chx-x,4%)),-.6%) rotate(-3deg)} 88%,100%{transform:none}}
+/* the second toast: the glasses meet, bounce a touch, and settle rim to rim */
+@keyframes chx-l-end{0%,16%{transform:none} 42%{transform:translate(4%,0) rotate(5deg)} 47%{transform:translate(3.6%,-.2%) rotate(4.3deg)} 58%,100%{transform:translate(4%,0) rotate(5deg)}}
+@keyframes chx-r-end{0%,16%{transform:none} 42%{transform:translate(-4%,0) rotate(-5deg)} 47%{transform:translate(-3.6%,-.2%) rotate(-4.3deg)} 58%,100%{transform:translate(-4%,0) rotate(-5deg)}}
+@keyframes chx-flash{0%,41%{opacity:0; scale:.3} 43%{opacity:1; scale:1} 55%{opacity:0; scale:1.5} 100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){ .globe .cheers-fx i{animation:none !important} .is-postcard .globe.has-fortune[data-scene="6"] .chx-l{transform:translate(4%,0) rotate(5deg)} .is-postcard .globe.has-fortune[data-scene="6"] .chx-r{transform:translate(-4%,0) rotate(-5deg)} }
+/* fortune 7: the train window. Sky, moon and stars stay put; the hills, trees, lake and village glide past in a seamless loop */
+.train-fx{position:absolute; inset:0; opacity:0; transition:opacity 2.6s cubic-bezier(.45,0,.25,1); pointer-events:none;
+  -webkit-mask:url(assets/fortune-7-mask.png) 0 0/100% 100% no-repeat; mask:url(assets/fortune-7-mask.png) 0 0/100% 100% no-repeat}
+.globe.has-fortune[data-scene="7"] .train-fx{opacity:1}
+.globe.no-fade .train-fx{transition:none}
+.trx-view{position:absolute; display:block; left:-51.265%; top:27.307%; width:405.57%; height:19.484%;
+  background:url(assets/fortune-7-view.webp) 0 0/33.3333% 100% repeat-x; will-change:transform;
+  animation:trx-glide 25s linear infinite, trx-rumble 1.1s ease-in-out infinite}
+@keyframes trx-glide{from{transform:translateX(0)} to{transform:translateX(-33.3333%)}}
+@keyframes trx-rumble{0%,100%{translate:0 0} 50%{translate:0 .35%}}
+@media (prefers-reduced-motion: reduce){ .trx-view{animation:none} }
+
+/* snow lives inside the glass sphere: centre at 41% of the art's height, radius = half its width */
+.snow{position:absolute; left:0; top:1.1%; width:100%; aspect-ratio:1; pointer-events:none;
+  clip-path:circle(46.5% at 50% 50%)}
+
+/* ---------- Hands ---------- */
+.hands{
+  position:absolute; left:50%; top:calc(var(--gw) * -.66); width:calc(var(--gw) * 2.6);
+  aspect-ratio:1979 / 642; translate:-50% 0; pointer-events:none; z-index:2;
+}
+.hand{position:absolute; inset:0; width:100%; height:100%; opacity:0;
+  transition:opacity .9s ease, transform 1.3s cubic-bezier(.2,.8,.2,1)}
+.hand-l{clip-path:inset(0 50% 0 0); transform:translate(-14%, -6%) rotate(-4deg); transform-origin:0% 80%}
+.hand-r{clip-path:inset(0 0 0 50%); transform:translate(14%, -6%) rotate(4deg); transform-origin:100% 80%}
+.is-loading .hand{opacity:1; transform:none}
+.is-hovering .hand-l{animation:hover-l 3s ease-in-out infinite}
+.is-hovering .hand-r{animation:hover-r 3s ease-in-out .4s infinite}
+/* leaving: drift up and outward while fading */
+.is-leaving .hand{opacity:0; animation:none; transition:opacity 1.1s ease, transform 1.3s ease-in}
+.is-leaving .hand-l{transform:translate(-6%, -5%) rotate(-2deg)}
+.is-leaving .hand-r{transform:translate(6%, -5%) rotate(2deg)}
+@keyframes hover-l{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(.6%,-2.2%) rotate(-1.2deg)}}
+@keyframes hover-r{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(-.6%,-2.2%) rotate(1.2deg)}}
+
+/* ---------- Call to action ---------- */
+.cta{margin-top:-.6cqh}
+.magic{
+  appearance:none; border:0; cursor:pointer;
+  height:clamp(46px, 6cqh, 62px); padding:0 clamp(28px, 3.9cqh, 42px); border-radius:999px;
+  font:600 clamp(16px, 2.1cqh, 21px)/1 "DM Sans", system-ui, sans-serif; letter-spacing:.01em; color:var(--snow);
+  background:linear-gradient(180deg, #C24656 0%, var(--cranberry) 55%, var(--cranberry-d) 100%);
+  box-shadow:0 3px 10px rgba(60,10,20,.22), inset 0 1px 0 rgba(255,255,255,.18);
+  transition:transform .18s ease, box-shadow .25s ease;
+}
+.magic:hover{transform:translateY(-2px); box-shadow:0 5px 14px rgba(60,10,20,.26), inset 0 1px 0 rgba(255,255,255,.2), 0 0 18px rgba(242,193,78,.14)}
+.magic:active{transform:translateY(0) scale(.98)}
+.magic:focus-visible{outline:2px solid var(--gold); outline-offset:4px}
+/* both used: a quieter button that says when to come back */
+.magic.is-spent{cursor:default; color:rgba(244,241,234,.85);
+  background:linear-gradient(180deg, rgba(60,40,60,.75), rgba(40,28,48,.8)); 
+  box-shadow:0 3px 10px rgba(5,12,28,.22), inset 0 1px 0 rgba(255,255,255,.08)}
+.magic.is-spent:hover{transform:none; box-shadow:0 3px 10px rgba(5,12,28,.22), inset 0 1px 0 rgba(255,255,255,.08)}
+.magic.nudge{animation:nudge .45s ease}
+@keyframes nudge{20%{transform:translateX(-5px)} 40%{transform:translateX(5px)} 60%{transform:translateX(-3px)} 80%{transform:translateX(3px)}}
+.is-spent-day .globe{cursor:default}
+
+/* ---------- Engraving on the base ---------- */
+.engraving{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible}
+.engraving text{font:600 33px "DM Sans", system-ui, sans-serif; letter-spacing:3px; text-transform:uppercase}
+/* white letters set into the lacquer: a dark cut along the top edge, a soft shadow for legibility */
+.engr-cut{fill:rgba(60,4,14,.7); transform:translateY(-1.5px)}
+.engr-white{fill:#FFF8EC; filter:drop-shadow(0 1px 1.5px rgba(60,4,14,.55))}
+/* hidden while the globe is being shaken or the fortune is loading */
+.engraving{transition:opacity .5s ease}
+.is-loading .engraving,.is-holding .engraving{opacity:0; transition-duration:.25s}
+
+/* ---------- Drag version ---------- */
+[data-mode="drag"] .globe{touch-action:none; cursor:grab}
+.is-holding .globe{cursor:grabbing}
+
+.drag-hint{position:absolute; left:50%; bottom:2.6cqh; translate:-50% 0; margin:0; z-index:3; white-space:nowrap;
+  font:400 clamp(16px, 2.6cqh, 26px)/1 "Handlee", cursive; color:rgba(248,239,218,.9);
+  text-shadow:0 2px 10px rgba(5,12,28,.6); transition:opacity .5s ease; pointer-events:none}
+.is-loading .drag-hint,.is-holding .drag-hint,.is-postcard .drag-hint{opacity:0}
+/* after a fortune: how to get the next one, fading in once the postcard has landed */
+.next-hint{position:absolute; left:50%; bottom:2.6cqh; translate:-50% 0; margin:0; z-index:3; white-space:nowrap;
+  font:400 clamp(16px, 2.9cqh, 28px)/1 "Handlee", cursive; color:#1A2C4A; -webkit-text-stroke:.03em currentColor;
+  text-shadow:0 0 10px rgba(255,250,240,.95), 0 0 3px rgba(255,250,240,.9); pointer-events:none; opacity:0; transition:opacity .4s ease}
+.is-postcard:not(.is-loading) .next-hint{opacity:1; transition:opacity .8s ease 2.2s}
+
+/* ---------- Fortune postcard ---------- */
+.postcard-drop{
+  position:absolute; left:50%; top:max(4cqh, calc((100cqh - 100svh) / 2 + 2.6cqh)); z-index:4; width:80cqh; height:32.4cqh; margin-left:-40cqh;
+  filter:drop-shadow(0 1.4cqh 2.4cqh rgba(5,12,28,.45)) drop-shadow(0 .3cqh .5cqh rgba(5,12,28,.25));
+  visibility:hidden; pointer-events:none; transform:rotate(-1.5deg);
+}
+.is-postcard .postcard-drop{visibility:visible; animation:card-fall 2.1s cubic-bezier(.3,.6,.35,1) both}
+.postcard-drop.is-leaving{visibility:visible; animation:card-away .7s cubic-bezier(.5,0,.75,.4) both}
+/* drifts down like paper: side to side, tilting, then settles with a small lean */
+@keyframes card-fall{
+  0%{transform:translate(-6cqh,-60cqh) rotate(-16deg); opacity:0}
+  8%{opacity:1}
+  32%{transform:translate(5cqh,-30cqh) rotate(9deg)}
+  56%{transform:translate(-3cqh,-8cqh) rotate(-6deg)}
+  76%{transform:translate(1cqh,1cqh) rotate(1deg)}
+  90%{transform:translate(0,-.3cqh) rotate(-2deg)}
+  100%{transform:translate(0,0) rotate(-1.5deg); opacity:1}
+}
+@keyframes card-away{ to{transform:translate(8cqh,-70cqh) rotate(14deg); opacity:0} }
+
+/* airmail edge: red and blue diagonal stripes around a cream card */
+.postcard{
+  transform:scale(var(--vis,1)); transform-origin:50% 0;
+  width:100%; height:100%; box-sizing:border-box; padding:1.5cqh; border-radius:.6cqh;
+  background:repeating-linear-gradient(135deg, #C8343F 0 2.1cqh, #FBF4E4 2.1cqh 3.1cqh, #5E8FC4 3.1cqh 5.2cqh, #FBF4E4 5.2cqh 6.2cqh);
+}
+.pc-inner{
+  height:100%; box-sizing:border-box; border-radius:.3cqh; padding:1.9cqh 3.6cqh 2.1cqh;
+  background:
+    radial-gradient(120% 90% at 15% 0%, rgba(255,255,255,.6), transparent 60%),
+    linear-gradient(170deg, #FCF6E8, #F4E8CF);
+  display:flex; flex-direction:column; gap:1cqh;
+}
+.pc-title{margin:0; text-align:center; font:400 4.4cqh/1 "Great Vibes", cursive; color:#B23A48}
+.pc-body{flex:1; min-height:0; display:grid; grid-template-columns:1fr auto 18cqh; gap:3.4cqh}
+.pc-msg{display:flex; flex-direction:column; justify-content:center; gap:.9cqh; min-width:0}
+.pc-dear{margin:0; font:400 2.3cqh/1 "Handlee", cursive; color:#B23A48}
+.pc-text{margin:0; font:400 2.4cqh/1.36 "Handlee", cursive; color:#17402F; -webkit-text-stroke:.045em currentColor; paint-order:stroke fill; text-wrap:pretty}
+.pc-sign{margin:0; font:400 2.4cqh/1.1 "Handlee", cursive; color:#B23A48; align-self:flex-end; translate:0 -2cqh}
+.pc-rule{width:0; border-left:.3cqh dotted rgba(31,77,58,.45); margin:.4cqh 0}
+.pc-side{position:relative; min-width:0}
+.pc-stamp{position:absolute; height:10.2cqh; filter:drop-shadow(0 .2cqh .3cqh rgba(60,40,20,.25))}
+.stamp-cocoa{right:.6cqh; top:.4cqh; transform:rotate(-5deg)}
+.stamp-snow{left:.8cqh; bottom:.6cqh; height:7.4cqh; transform:rotate(6deg)}
+.st-top{font:700 8.5px "DM Sans", sans-serif; letter-spacing:1.1px; fill:#FFFDF6}
+.st-val{font:700 13px "DM Sans", sans-serif; fill:#FFFDF6}
+.pc-postmark{position:absolute; left:.4cqh; top:5.4cqh; height:8.4cqh; color:rgba(122,28,40,.6); transform:rotate(-10deg); mix-blend-mode:multiply; z-index:1}
+.pm-ring{font:700 7.4px "DM Sans", sans-serif; letter-spacing:.9px; fill:currentColor}
+/* the button steps aside while the postcard is up: tap the globe for the next fortune */
+.cta{transition:opacity .5s ease}
+.is-postcard .cta{opacity:0; pointer-events:none}
+/* while a postcard is showing, it stands in for the heading and subheading */
+.title,.subtitle{transition:opacity .5s ease}
+.is-postcard .title,.is-postcard .subtitle{opacity:0}
+/* a card landing while the heading is still hidden: its contents hide at once, so nothing flashes as it returns */
+.is-loading.is-postcard :is(.title,.subtitle,.cta){transition:none}
+
+/* ---------- Music toggle ---------- */
+.music{
+  position:fixed; right:clamp(16px, 2.6vh, 30px); bottom:clamp(16px, 2.6vh, 30px); z-index:5; cursor:pointer;
+  width:clamp(40px, 5.2vh, 52px); aspect-ratio:1; border-radius:50%; display:grid; place-items:center;
+  color:var(--snow); background:rgba(15,27,45,.45); border:1px solid rgba(242,193,78,.45);
+  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  box-shadow:0 6px 18px rgba(5,12,28,.35); transition:background .25s ease, transform .18s ease;
+}
+.music:hover{background:rgba(15,27,45,.65); transform:translateY(-1px)}
+.music:focus-visible{outline:2px solid var(--gold); outline-offset:3px}
+.music svg{width:46%; height:46%}
+.music .slash{opacity:0; transition:opacity .2s ease}
+.music[aria-pressed="false"] .slash{opacity:1}
+.music[aria-pressed="false"] svg{opacity:.75}
+/* tiny dancing bars while it plays */
+.music .eq{position:absolute; bottom:18%; right:16%; display:none; gap:1.5px; align-items:flex-end; height:22%}
+.music.is-on .eq{display:flex}
+.music .eq i{width:2px; background:var(--gold); border-radius:1px; animation:eq 1s ease-in-out infinite alternate}
+.music .eq i:nth-child(2){animation-delay:-.4s}
+.music .eq i:nth-child(3){animation-delay:-.7s}
+@keyframes eq{from{height:25%} to{height:100%}}
+
+@media (prefers-reduced-motion: reduce){
+  .is-postcard .postcard-drop{animation:none} .postcard-drop.is-leaving{animation:none; visibility:hidden}
+  .music .eq i{animation:none; height:60%}
+  .hand,.is-leaving .hand{transition:opacity .8s ease; transform:none !important}
+  .is-hovering .hand-l,.is-hovering .hand-r{animation:none}
+  .loading span{transform:none; filter:none}
+  .sparkle{animation-duration:calc(var(--t) * 2)}
+  .is-sparkling .sparkle{animation:none}
+  .is-loading .candle,.is-loading .candle::after{animation:none}
+  .masthead,.is-loading .masthead{translate:-50% 0}
+}
+
+/* ---------- Sending the postcard to the North Pole ---------- */
+.postcard{position:relative}
+/* the send button and the close cross appear once the card has landed and its scene has begun */
+.pc-send,.pc-close{visibility:hidden; opacity:0; pointer-events:auto;
+  transition:opacity .3s ease, visibility 0s linear .3s, transform .18s ease, box-shadow .25s ease}
+.is-postcard .pc-send,.is-postcard .pc-close{visibility:visible; opacity:1;
+  transition:opacity .6s ease 3.4s, visibility 0s linear 3.4s, transform .18s ease, box-shadow .25s ease}
+/* sits on the card's bottom edge, clear of the glass below */
+.magic.pc-send{position:absolute; left:50%; bottom:-.9cqh; translate:-50% 0; z-index:2;
+  height:clamp(46px, 6cqh, 62px); padding:0 clamp(28px, 3.9cqh, 42px); font-size:clamp(16px, 2.1cqh, 21px);
+  display:flex; align-items:center; gap:1cqh; white-space:nowrap;
+  box-shadow:0 .5cqh 1.4cqh rgba(5,12,28,.4), inset 0 1px 0 rgba(255,255,255,.18)}
+.pc-send svg{height:1.25em; width:auto}
+.pc-close{all:unset; pointer-events:auto; position:absolute; right:-1.9cqh; top:-1.9cqh; z-index:2; cursor:pointer; box-sizing:border-box;
+  width:max(5.4cqh, 40px); aspect-ratio:1; border-radius:50%; display:grid; place-items:center;
+  background:#FBF4E4; border:max(.22cqh, 2px) solid #B23A48; color:#B23A48; box-shadow:0 .4cqh 1cqh rgba(5,12,28,.4)}
+.pc-close svg{width:40%}
+.pc-close:hover{transform:scale(1.08)}
+.pc-close:focus-visible,.pc-send:focus-visible{outline:2px solid var(--gold); outline-offset:3px}
+
+/* the card folds up small... */
+.postcard-drop.is-sending{visibility:visible; animation:card-fold .5s cubic-bezier(.55,0,.8,.5) both}
+@keyframes card-fold{
+  0%{transform:rotate(-1.5deg); opacity:1}
+  100%{transform:translateY(3cqh) rotate(-10deg) scale(.14,.08); opacity:0}
+}
+/* ...and a paper plane, striped like the postcard, takes off from where it was, up and away to the right */
+.plane{position:absolute; z-index:6; width:17cqh; height:auto; margin:-7.5cqh 0 0 -8.5cqh; opacity:0; pointer-events:none;
+  filter:drop-shadow(0 .8cqh 1cqh rgba(5,12,28,.35))}
+.plane.is-flying{animation:plane-fly 1.8s cubic-bezier(.45,.05,.6,.95) .3s both}
+@keyframes plane-fly{
+  0%{transform:translate(0,0) rotate(14deg) scale(.4); opacity:0}
+  10%{transform:translate(1cqh,0) rotate(8deg) scale(1); opacity:1}
+  38%{transform:translate(20cqh,-1cqh) rotate(4deg) scale(1)}
+  68%{transform:translate(52cqh,-14cqh) rotate(-4deg) scale(.88); opacity:1}
+  100%{transform:translate(105cqh,-50cqh) rotate(-8deg) scale(.66); opacity:0}
+}
+/* closing with the cross: the card simply fades and the heading is straight back */
+.postcard-drop.is-closing{visibility:visible; animation:card-close .25s ease both}
+@keyframes card-close{from{transform:rotate(-1.5deg); opacity:1} to{transform:rotate(-1.5deg); opacity:0}}
+/* the heading waits until the plane has flown off to the side */
+.is-sent .title,.is-sent .subtitle,.is-sent .cta{transition-delay:1.9s}
+
+/* ---------- The easter egg: out of fortunes, shake for one more ---------- */
+.egg-btn{display:none}
+.is-egg #magic{display:none}
+.is-egg .egg-btn{display:inline-flex; align-items:center; gap:1cqh}
+.egg-btn svg{height:1.15em; width:auto; flex:none}
+.is-egg .globe{cursor:grab}
+.is-egg.is-holding .globe{cursor:grabbing}
+/* the globe gives a restless little wobble now and then */
+.is-egg:not(.is-holding):not(.is-stirring):not(.is-busy) .globe{animation:egg-wobble 2.6s ease-in-out infinite}
+@keyframes egg-wobble{0%,44%,100%{transform:rotate(0)} 8%{transform:rotate(-4deg)} 17%{transform:rotate(3.2deg)} 26%{transform:rotate(-2deg)} 35%{transform:rotate(.9deg)}}
+
+/* the phone's secret: Jack Frost frosts the glass over, and a finger wipes it clear */
+.frost{position:absolute; left:0; top:1.1%; width:100%; aspect-ratio:1; pointer-events:none; opacity:0}
+.is-frost .frost{opacity:1; animation:frost-in 2.4s cubic-bezier(.3,.6,.3,1) 1.2s both}
+.frost.is-melting{opacity:1; animation:frost-melt .9s ease forwards}
+@keyframes frost-in{from{opacity:0; filter:blur(10px); transform:scale(.97)} to{opacity:1; filter:none; transform:none}}
+@keyframes frost-melt{from{opacity:1; filter:none} to{opacity:0; filter:blur(8px)}}
+.is-frost.is-egg:not(.is-holding):not(.is-stirring):not(.is-busy) .globe{animation:none}
+.is-frost.is-egg .globe{cursor:pointer; touch-action:none}
+
+/* the bonus card and the end of the day: nothing engraved on the base */
+.is-bonus .engraving,.is-day-over .engraving{opacity:0}
+
+@media (prefers-reduced-motion: reduce){
+  .postcard-drop.is-sending,.postcard-drop.is-closing{animation:none; visibility:hidden}
+  .plane{display:none}
+  .is-egg .globe{animation:none !important}
+  .is-frost .frost{animation-duration:.4s; animation-delay:0s}
+}
